@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head>
+	<title>YAL's Dynamic Token Maker</title>
+	<link rel="stylesheet" href="style.css" />
+</head><body>
+	<main>
+		<section id="asides">
+			<section id="config">
+				<form id="input-form">
+					<input type="file" id="input-fg" accept="image/*" />
+					<input type="file" id="input-bg" accept="image/*" />
+				</form>
+				<fieldset id="mode">
+					<legend>Manipulate</legend>
+					<label><input type="radio" name="mode" value="move-fg" checked> <u>F</u>oreground</label>
+					<label><input type="radio" name="mode" value="move-bg"> <u>B</u>ackground</label>
+					<label><input type="radio" name="mode" value="pan"> Pan (Space)</label>
+				</fieldset>
+				<fieldset id="pan" class="compact">
+					<legend>
+						Foreground
+					</legend>
+					<div class="duo">
+						<input type="button" value="Open" id="pick-fg" />
+						<input type="button" value="Clear" id="clear-fg" />
+						<input type="button" value="Reset" id="pan-reset" />
+					</div>
+					<label>
+						X
+						<input type="number" value="234" id="pan-x" />
+					</label>
+					<label>
+						Y
+						<input type="number" value="166" id="pan-y" />
+					</label>
+					<label>
+						Size
+						<input type="number" value="310" id="pan-size" />
+					</label>
+					<label>
+						<input type="checkbox" id="pan-over" />
+						Draw below
+					</label>
+				</fieldset>
+				<fieldset id="bg-pan" class="compact">
+					<legend>Background</legend>
+					<div class="duo">
+						<input type="button" value="Open" id="pick-bg" />
+						<input type="button" value="Clear" id="clear-bg" />
+						<input type="button" value="Reset" id="bg-reset" />
+					</div>
+					<label>
+						dX
+						<input type="number" value="0" id="bg-dx" />
+					</label>
+					<label>
+						dY
+						<input type="number" value="0" id="bg-dy" />
+					</label>
+					<label>
+						Scale
+						<input type="number" value="1" id="bg-scale" step="0.05"/>
+					</label>
+				</fieldset>
+				<fieldset id="corners">
+					<legend>Fill Corners</legend>
+					<div style="text-align: center;">
+						<input type="checkbox" id="fill-corner-0" checked/>
+						<input type="checkbox" id="fill-corner-1" checked/><br>
+						<input type="checkbox" id="fill-corner-2"/>
+						<input type="checkbox" id="fill-corner-3"/>
+					</div>
+				</fieldset>
+				<fieldset class="compact">
+					<legend>Output</legend>
+					<label>
+						Size
+						<select id="ratio">
+							<option value="3/2" selected>3/2 (default)</option>
+							<option value="6/2">6/2 (2x)</option>
+						</select>
+					</label>
+					<label for="out-format">
+						Format
+						<select id="out-format">
+							<option value="png">PNG</option>
+							<option value="webp-ll">WEBP (lossless)</option>
+							<option value="webp" selected>WEBP</option>
+						</select>
+					</label>
+					<label for="out-quality">
+						Quality (%)
+						<input type="number" min="0" max="100" value="93" id="out-quality"/>
+					</label>
+					<div class="duo">
+						<input type="button" value="Copy" id="copy" />
+						<input type="button" value="Save" id="save" />
+					</div>
+				</fieldset>
+			</section>
+			<section id="result" class="panner" tabindex="-1">
+				<canvas id="canvas"></canvas>
+				<div id="canvas-bounds"></div>
+			</section>
+		</section>
+	</main>
+	<script src="script.js"></script>
+</body></html>

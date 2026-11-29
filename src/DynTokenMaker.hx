@@ -1,0 +1,236 @@
+import js.html.URL;
+import js.html.FileReader;
+import js.html.InputElement;
+import js.html.PointerEvent;
+import js.html.MouseEvent;
+import js.html.Image;
+import js.html.Element;
+import js.html.SelectElement;
+import js.html.ImageElement;
+import tools.ImagePromise;
+import js.lib.Promise;
+import js.html.CanvasElement;
+import modes.*;
+
+@:expose("App")
+class DynTokenMaker {
+	public static var canvas:CanvasElement = document.querySelectorAuto("#canvas");
+	static var bleed = document.createCanvasElement();
+	static var inner = document.createCanvasElement();
+	static var outer = document.createCanvasElement();
+	static var mask = document.createCanvasElement();
+	//
+	static var context = canvas.getContext2d();
+	static var foreground:TokenImage;
+	static var background:TokenImage;
+	//
+	static function findInput<T:Element>(selector:String, ?c:Class<T>):T {
+		var input:T = document.querySelectorAuto(selector);
+		if (!input.classList.contains("update-on-change")) {
+			input.classList.add("update-on-change");
+			input.addEventListener("change", _ -> {
+				draw();
+			});
+		}
+		return input;
+	}
+	static var sizeRatio:SelectElement = findInput("#ratio");
+	// circle
+	public static var panX:InputElement = findInput("#pan-x");
+	public static var panY:InputElement = findInput("#pan-y");
+	public static var panSize:InputElement = findInput("#pan-size");
+	public static var panBelow:InputElement = findInput("#pan-over");
+	// background
+	public static var bgDX:InputElement = findInput("#bg-dx");
+	public static var bgDY:InputElement = findInput("#bg-dy");
+	public static var bgScale:InputElement = findInput("#bg-scale");
+	// mask
+	static var corners:Array<InputElement> = [for (i in 0 ... 4) findInput('#fill-corner-$i')];
+	// output
+	static var outFormat:SelectElement = findInput("#out-format");
+	static var outQuality:InputElement = findInput("#out-quality");
+	//
+	public static var foreDX = 0;
+	public static var foreDY = 0;
+	static function getRatios() {
+		return sizeRatio.value.split("/").map(s -> Std.parseInt(s));
+	}
+	public static function getCanvasSize(?r:Int, ?ratios:Array<Int>) {
+		r ??= panSize.parseAsRounded();
+		ratios ??= getRatios();
+		return Math.round(r / ratios[1] * ratios[0]);
+	}
+	public static function getPadding(?r:Int, ?w:Int) {
+		r ??= panSize.parseAsRounded();
+		w ??= getCanvasSize(r);
+		return (w - r) >> 1;
+	}
+	public static function draw() {
+		var x = panX.parseAsRounded();
+		var y = panY.parseAsRounded();
+		var r = panSize.parseAsRounded();
+		var ratios = getRatios();
+		var canvasSize = getCanvasSize(r, ratios);
+		canvas.width = canvasSize;
+		canvas.height = canvasSize;
+		var h = canvas.width / 2;
+		var hf = Math.floor(h);
+		var hr = r / 2;
+		var p = getPadding(r, canvasSize);
+		var dx = foreDX = -(x - p);
+		var dy = foreDY = -(y - p);
+		//
+		#if 0 // could gently blend outer and inner circles, but seems fine as-is
+		var bleedCtx = bleed.mirrorContext2d(canvas);
+		var bleedGrad = bleedCtx.createRadialGradient(h, h, hr - 5, h, h, hr);
+		bleedGrad.addColorStop(0, "#00000000");
+		bleedGrad.addColorStop(1, "#000000FF");
+		bleedCtx.fillStyle = bleedGrad;
+		bleedCtx.fillCircle(p, p, r);
+		bleedCtx.globalCompositeOperation = "source-in";
+		bleedCtx.drawImage(foreground, dx, dy);
+		#end
+		//
+		if (background.yalReady) {
+			var innerCtx = inner.mirrorContext2d(canvas);
+			#if 1 // mask with circle!
+			innerCtx.fillStyle = "blue";
+			innerCtx.fillCircle(p, p, r);
+			innerCtx.globalCompositeOperation = "source-in";
+			#end
+			innerCtx.save();
+			innerCtx.translate(dx - bgDX.parseAsNumber(), dy - bgDY.parseAsNumber());
+			var scale = bgScale.parseAsNumber(1);
+			innerCtx.scale(scale, scale);
+			innerCtx.drawImage(background, 0, 0);
+			innerCtx.restore();
+		}
+		//
+		var maskCtx = mask.mirrorContext2d(canvas);
+		//
+		if (foreground.yalReady) {
+			var outerCtx = outer.mirrorContext2d(canvas);
+			outerCtx.globalCompositeOperation = "source-over";
+			for (i in 0 ... 4) {
+				if (corners[i].checked) {
+					var right = (i & 1) != 0;
+					var bottom = (i & 2) != 0;
+					var x1 = right ? hf : 0;
+					var x2 = right ? canvas.width : hf;
+					var y1 = bottom ? hf : 0;
+					var y2 = bottom ? canvas.height : hf;
+					outerCtx.fillRect(x1, y1, x2 - x1, y2 - y1);
+				}
+			}
+			if (!background.yalReady || !panBelow.checked) {
+				// if we don't have a background, we DO want to draw in the circle too!
+				outerCtx.fillCircle(p, p, r);
+			}
+			outerCtx.globalCompositeOperation = "source-in";
+			outerCtx.drawImage(foreground, dx, dy);
+		}
+		//
+		for (step in -1 ... 2) {
+			if (step == 0) {
+				if (background.yalReady) context.drawImage(inner, 0, 0);
+			} else if (panBelow.checked == (step < 0)) {
+				if (foreground.yalReady) context.drawImage(outer, 0, 0);
+			}
+		}
+		//
+		if (!Panner.updateIfNecessary()) Panner.updateBounds();
+	}
+	public static function drawSoon() {
+		static var soon = false;
+		if (soon) return;
+		soon = true;
+		window.requestAnimationFrame(_ -> {
+			soon = false;
+			draw();
+		});
+	}
+	public static function main() {
+		outFormat.addEventListener("change", e -> {
+			outQuality.disabled = outFormat.value != "webp";
+		});
+		//
+		var first = true;
+		function createTokenImage(id:String) {
+			var image:TokenImage = cast document.createImageElement();
+			image.yalReady = false;
+			image.addEventListener("load", () -> {
+				image.yalReady = true;
+				if (first) {
+					if (foreground.yalReady && background.yalReady) {
+						first = false;
+						draw();
+						Panner.ready();
+					}
+				} else {
+					draw();
+				}
+			});
+			//
+			var clear:InputElement = document.querySelectorAuto('#clear-$id');
+			clear.addEventListener("click", e -> {
+				image.yalReady = false;
+				draw();
+			});
+			//
+			var button:InputElement = document.querySelectorAuto('#pick-$id');
+			var picker:InputElement = document.querySelectorAuto('#input-$id');
+			static var objects = new Map<String, String>();
+			button.onclick = e -> { picker.click(); };
+			picker.addEventListener("change", e -> {
+				var file = picker.files[0];
+				if (file == null) return;
+				//
+				var last = objects[id];
+				if (last != null) URL.revokeObjectURL(last);
+				//
+				var next = URL.createObjectURL(file);
+				objects[id] = next;
+				image.load(next);
+			});
+			//
+			return image;
+		}
+		foreground = createTokenImage("fg");
+		background = createTokenImage("bg");
+		foreground.load("fg.png");
+		background.load("bg.jpg");
+		//
+		document.getElementById("pan-reset").addEventListener("click", e -> {
+			if (foreground == null) return;
+			var size = Math.round(Math.min(foreground.width, foreground.height) / 2);
+			panSize.valueAsNumber = size;
+			panX.valueAsNumber = (foreground.width - size) >> 1;
+			panY.valueAsNumber = (foreground.height - size) >> 1;
+			drawSoon();
+		});
+		document.getElementById("bg-reset").addEventListener("click", e -> {
+			bgDX.valueAsNumber = 0;
+			bgDY.valueAsNumber = 0;
+			bgScale.valueAsNumber = 1;
+			drawSoon();
+		});
+		//
+		for (fs in document.querySelectorAllAuto("#config fieldset", Element)) {
+			fs.querySelector("legend").addEventListener("click", e -> {
+				if (fs.classList.contains("hide")) {
+					fs.classList.remove("hide");
+				} else fs.classList.add("hide");
+			});
+		}
+		//
+		EditorHelper.init();
+		Panner.init();
+	}
+}
+extern class TokenImage extends Image {
+	public var yalReady:Bool;
+	public inline function load(src:String) {
+		this.yalReady = false;
+		this.src = src;
+	}
+}

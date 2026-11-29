@@ -1,0 +1,99 @@
+html, body {
+	font: 15px sans-serif;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+main {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: 0.3em;
+	gap: 0.3em;
+	height: 100vh;
+	width: 100%;
+}
+main h1 {
+	margin: 0;
+	transform: skewX(-5deg);
+}
+#asides {
+	height: 0;
+	flex-grow: 1;
+	display: flex;
+	gap: 0.3em;
+	flex-direction: row;
+}
+#input-form {
+	overflow: hidden;
+	height: 0px;
+}
+#config {
+	width: 200px;
+	label, fieldset {
+		> select,
+		> input:not([type="checkbox"]):not([type="radio"]) {
+			width: 100%;
+			box-sizing: border-box;
+		}
+	}
+	label {
+		display: block;
+	}
+	.duo {
+		display: flex;
+		flex-direction: row;
+		gap: 0.3em;
+		> * {
+			flex-grow: 1;
+			overflow: hidden;
+			width: 0;
+		}
+	}
+	fieldset legend > input {
+		font-size: 75%;
+		vertical-align: baseline;
+		padding: 0 0.3em;
+	}
+	fieldset.hide, fieldset.hide.compact {
+		opacity: 0.7;
+		padding-bottom: 0;
+		> *:not(legend) {
+			display: none;
+		}
+	}
+	fieldset.compact {
+		label {
+			display: flex;
+			gap: 0.3em;
+			align-items: center;
+			white-space: nowrap;
+			*:not(input[type="checkbox"]) {
+				flex-grow: 1;
+			}
+		}
+		label + *, .duo + * {
+			margin-top: 0.15em;
+		}
+	}
+}
+#result {
+	position: relative;
+	overflow: hidden;
+	flex-grow: 1;
+	background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEVqhrdHXILSZs3zAAAAE0lEQVQI12P4/5+BgZoEA3VNBADtvT/BrQ+bEwAAAABJRU5ErkJggg==);
+	&:focus {
+		outline: none;
+	}
+	> * {
+		pointer-events: none;
+	}
+}
+#canvas {
+	transform-origin: top left;
+}
+#canvas-bounds {
+	outline: 1px solid white;
+	box-shadow: 0 0 0 2px black;
+	position: absolute;
+}

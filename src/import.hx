@@ -1,0 +1,9 @@
+import tools.ObjectShorthandMacro.osh;
+#if js
+import js.Browser.document;
+import js.Browser.window;
+import js.html.Console;
+import DynTokenMaker in App;
+using tools.HtmlTools;
+using tools.CanvasTools;
+#end

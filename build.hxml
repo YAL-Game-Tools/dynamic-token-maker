@@ -1,0 +1,4 @@
+--js docs/script.js
+--class-path src
+--main DynTokenMaker
+--define js-es=6

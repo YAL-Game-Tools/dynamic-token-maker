@@ -9,6 +9,7 @@
 				<form id="input-form">
 					<input type="file" id="input-fg" accept="image/*" />
 					<input type="file" id="input-bg" accept="image/*" />
+					<a id="downloader"></a>
 				</form>
 				<fieldset id="mode">
 					<legend>Manipulate</legend>
@@ -91,6 +92,10 @@
 					<label for="out-quality">
 						Quality (%)
 						<input type="number" min="0" max="100" value="93" id="out-quality"/>
+					</label>
+					<label for="out-name">
+						Name
+						<input type="text" id="out-name" placeholder="Token"/>
 					</label>
 					<div class="duo">
 						<input type="button" value="Copy" id="copy" />

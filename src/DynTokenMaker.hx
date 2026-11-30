@@ -1,26 +1,21 @@
+import parts.*;
 import js.html.URL;
-import js.html.FileReader;
 import js.html.InputElement;
-import js.html.PointerEvent;
-import js.html.MouseEvent;
 import js.html.Image;
 import js.html.Element;
 import js.html.SelectElement;
-import js.html.ImageElement;
-import tools.ImagePromise;
-import js.lib.Promise;
 import js.html.CanvasElement;
 import modes.*;
 
 @:expose("App")
 class DynTokenMaker {
-	public static var canvas:CanvasElement = document.querySelectorAuto("#canvas");
+	public static var previewCanvas:CanvasElement = document.querySelectorAuto("#canvas");
+	static var exportCanvas = document.createCanvasElement();
 	static var bleed = document.createCanvasElement();
 	static var inner = document.createCanvasElement();
 	static var outer = document.createCanvasElement();
 	static var mask = document.createCanvasElement();
 	//
-	static var context = canvas.getContext2d();
 	static var foreground:TokenImage;
 	static var background:TokenImage;
 	//
@@ -65,7 +60,9 @@ class DynTokenMaker {
 		w ??= getCanvasSize(r);
 		return (w - r) >> 1;
 	}
-	public static function draw() {
+	public static function draw(forExport = false) {
+		var canvas = forExport ? exportCanvas : previewCanvas;
+		var context = canvas.getContext2d();
 		var x = panX.parseAsRounded();
 		var y = panY.parseAsRounded();
 		var r = panSize.parseAsRounded();
@@ -139,6 +136,7 @@ class DynTokenMaker {
 		}
 		//
 		if (!Panner.updateIfNecessary()) Panner.updateBounds();
+		return canvas;
 	}
 	public static function drawSoon() {
 		static var soon = false;
@@ -184,6 +182,9 @@ class DynTokenMaker {
 			picker.addEventListener("change", e -> {
 				var file = picker.files[0];
 				if (file == null) return;
+				if (ImageSaver.outName.value == "") {
+					ImageSaver.outName.value = haxe.io.Path.withoutExtension(file.name);
+				}
 				//
 				var last = objects[id];
 				if (last != null) URL.revokeObjectURL(last);
@@ -224,6 +225,7 @@ class DynTokenMaker {
 		}
 		//
 		EditorHelper.init();
+		ImageSaver.init();
 		Panner.init();
 	}
 }

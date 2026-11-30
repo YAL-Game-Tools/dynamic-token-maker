@@ -5,7 +5,7 @@ import js.html.InputElement;
 import js.html.WheelEvent;
 import modes.EditorMouseEvent.EditorMouseEventKind;
 import js.html.PointerEvent;
-import DynTokenMaker.canvas;
+import DynTokenMaker.previewCanvas in canvas;
 import Panner.panner;
 
 class EditorHelper {

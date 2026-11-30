@@ -3,7 +3,7 @@ import modes.EditorHelper;
 import js.html.KeyboardEvent;
 import js.html.Element;
 import js.html.CanvasElement;
-import DynTokenMaker.canvas;
+import DynTokenMaker.previewCanvas in canvas;
 
 class Panner {
 	public static var x = 0.;

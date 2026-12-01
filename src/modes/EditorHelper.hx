@@ -97,6 +97,7 @@ class EditorHelper {
 		}
 		addMode("move-fg", new EditorMoveForeground());
 		addMode("move-bg", new EditorMoveBackground());
+		addMode("paint-mask", new EditorPaintMask());
 		addMode("pan", panMode = new EditorPan());
 		mode = modes["move-fg"];
 		mode.enable();

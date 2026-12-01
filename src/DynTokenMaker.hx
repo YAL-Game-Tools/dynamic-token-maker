@@ -10,14 +10,15 @@ import modes.*;
 @:expose("App")
 class DynTokenMaker {
 	public static var previewCanvas:CanvasElement = document.querySelectorAuto("#canvas");
+	public static var addMaskCanvas:CanvasElement = document.createCanvasElement();
 	static var exportCanvas = document.createCanvasElement();
 	static var bleed = document.createCanvasElement();
 	static var inner = document.createCanvasElement();
 	static var outer = document.createCanvasElement();
 	static var mask = document.createCanvasElement();
 	//
-	static var foreground:TokenImage;
-	static var background:TokenImage;
+	public static var foreground:TokenImage;
+	public static var background:TokenImage;
 	//
 	static function findInput<T:Element>(selector:String, ?c:Class<T>):T {
 		var input:T = document.querySelectorAuto(selector);
@@ -118,6 +119,10 @@ class DynTokenMaker {
 					var y2 = bottom ? canvas.height : hf;
 					outerCtx.fillRect(x1, y1, x2 - x1, y2 - y1);
 				}
+			}
+			outerCtx.drawImage(addMaskCanvas, dx, dy);
+			if (EditorHelper.mode is EditorPaintMask) {
+				EditorPaintMask.drawTo(outerCtx, dx, dy);
 			}
 			if (!background.yalReady || !panBelow.checked) {
 				// if we don't have a background, we DO want to draw in the circle too!

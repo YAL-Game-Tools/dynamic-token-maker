@@ -13,6 +13,7 @@ class EditorHelper {
 	public static var modes = new Map<String, EditorMode>();
 	public static var panMode:EditorPan;
 	//
+	static var mouseDown = false;
 	static var mouseX = 0.;
 	static var mouseY = 0.;
 	static var wantPan = false;
@@ -40,9 +41,10 @@ class EditorHelper {
 		handleCanvasPointerEvent(e, Move);
 	}
 	static function onCanvasMouseUp(e:PointerEvent) {
-		handleCanvasPointerEvent(e, Up);
+		mouseDown = false;
 		panner.removeEventListener("pointermove", onCanvasMouseMove);
 		panner.removeEventListener("pointerup", onCanvasMouseUp);
+		handleCanvasPointerEvent(e, Up);
 	}
 	public static function setMode(id:String):String {
 		var newMode = modes[id];
@@ -64,11 +66,13 @@ class EditorHelper {
 			}
 		});
 		panner.addEventListener("pointerdown", (e:PointerEvent) -> {
+			if (mouseDown) return;
+			mouseDown = true;
 			wantPan = e.button == 1;
 			panner.setPointerCapture(e.pointerId);
-			handleCanvasPointerEvent(e, Down);
 			panner.addEventListener("pointermove", onCanvasMouseMove);
 			panner.addEventListener("pointerup", onCanvasMouseUp);
+			handleCanvasPointerEvent(e, Down);
 		});
 		panner.addEventListener("wheel", (e:WheelEvent) -> {
 			var w = new EditorMouseEvent(e, Zoom);

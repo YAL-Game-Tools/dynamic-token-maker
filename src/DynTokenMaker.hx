@@ -1,3 +1,4 @@
+import js.html.CanvasRenderingContext2D;
 import parts.*;
 import js.html.URL;
 import js.html.InputElement;
@@ -15,6 +16,7 @@ class DynTokenMaker {
 	static var bleed = document.createCanvasElement();
 	static var inner = document.createCanvasElement();
 	static var outer = document.createCanvasElement();
+	static var outerGhost = document.createCanvasElement();
 	static var mask = document.createCanvasElement();
 	//
 	public static var foreground:TokenImage;
@@ -36,10 +38,12 @@ class DynTokenMaker {
 	public static var panY:InputElement = findInput("#pan-y");
 	public static var panSize:InputElement = findInput("#pan-size");
 	public static var panBelow:InputElement = findInput("#pan-over");
+	public static var panGhost:InputElement = findInput("#pan-ghost-opacity");
 	// background
 	public static var bgDX:InputElement = findInput("#bg-dx");
 	public static var bgDY:InputElement = findInput("#bg-dy");
 	public static var bgScale:InputElement = findInput("#bg-scale");
+	public static var bgGhost:InputElement = findInput("#bg-ghost-opacity");
 	// mask
 	static var corners:Array<InputElement> = [for (i in 0 ... 4) findInput('#fill-corner-$i')];
 	// output
@@ -89,6 +93,14 @@ class DynTokenMaker {
 		bleedCtx.drawImage(foreground, dx, dy);
 		#end
 		//
+		inline function drawBackground(dest:CanvasRenderingContext2D) {
+			dest.save();
+			dest.translate(dx - bgDX.parseAsNumber(), dy - bgDY.parseAsNumber());
+			var scale = bgScale.parseAsNumber(1);
+			dest.scale(scale, scale);
+			dest.drawImage(background, 0, 0);
+			dest.restore();
+		}
 		if (background.yalReady) {
 			var innerCtx = inner.mirrorContext2d(canvas);
 			#if 1 // mask with circle!
@@ -96,16 +108,13 @@ class DynTokenMaker {
 			innerCtx.fillCircle(p, p, r);
 			innerCtx.globalCompositeOperation = "source-in";
 			#end
-			innerCtx.save();
-			innerCtx.translate(dx - bgDX.parseAsNumber(), dy - bgDY.parseAsNumber());
-			var scale = bgScale.parseAsNumber(1);
-			innerCtx.scale(scale, scale);
-			innerCtx.drawImage(background, 0, 0);
-			innerCtx.restore();
+			drawBackground(innerCtx);
 		}
 		//
 		var maskCtx = mask.mirrorContext2d(canvas);
 		//
+		var isPaintMask = (EditorHelper.mode is EditorPaintMask) && !forExport;
+		var hasOuterGhost = false;
 		if (foreground.yalReady) {
 			var outerCtx = outer.mirrorContext2d(canvas);
 			outerCtx.globalCompositeOperation = "source-over";
@@ -121,23 +130,61 @@ class DynTokenMaker {
 				}
 			}
 			outerCtx.drawImage(addMaskCanvas, dx, dy);
-			if (EditorHelper.mode is EditorPaintMask) {
-				EditorPaintMask.drawTo(outerCtx, dx, dy);
+			if (isPaintMask && EditorPaintMask.isDrawing) {
+				if (EditorPaintMask.isErasing) {
+					outerCtx.drawWithGCOp(Subtract, () -> {
+						EditorPaintMask.drawTo(outerCtx, dx, dy);
+					});
+				} else EditorPaintMask.drawTo(outerCtx, dx, dy);
 			}
 			if (!background.yalReady || !panBelow.checked) {
 				// if we don't have a background, we DO want to draw in the circle too!
 				outerCtx.fillCircle(p, p, r);
 			}
-			outerCtx.globalCompositeOperation = "source-in";
-			outerCtx.drawImage(foreground, dx, dy);
+			/*if (ghostAlpha > 0) {
+				hasOuterGhost = true;
+				var outerGhostCtx = outerGhost.mirrorContext2d(outer);
+				outerGhostCtx.fillStyle = "white";
+				outerGhostCtx.fillRect(0, 0, canvasSize, canvasSize);
+				outerGhostCtx.drawWithGCOp(Subtract, () -> {
+					outerGhostCtx.drawImage(outer, 0, 0);
+				});
+				outerGhostCtx.drawWithGCOp(Overlap, () -> {
+					outerGhostCtx.drawImage(foreground, dx, dy);
+				});
+			}*/
+			outerCtx.drawWithGCOp(Overlap, () -> {
+				outerCtx.drawImage(foreground, dx, dy);
+			});
 		}
 		//
+		/*if (hasOuterGhost) {
+			var prevAlpha = context.globalAlpha;
+			context.globalAlpha = ghostAlpha;
+			context.drawImage(outerGhost, 0, 0);
+			context.globalAlpha = prevAlpha;
+		}*/
 		for (step in -1 ... 2) {
 			if (step == 0) {
 				if (background.yalReady) context.drawImage(inner, 0, 0);
 			} else if (panBelow.checked == (step < 0)) {
 				if (foreground.yalReady) context.drawImage(outer, 0, 0);
 			}
+		}
+		// draw ghosts behind:
+		if (!forExport) {
+			var prevAlpha = context.globalAlpha;
+			var panGhostAlpha = panGhost.parseAsNumber(0) / 100;
+			if (panGhostAlpha > 0 && foreground.yalReady) context.drawWithGCOp(Behind, () -> {
+				context.globalAlpha = panGhostAlpha;
+				context.drawImage(foreground, dx, dy);
+			});
+			var bgGhostAlpha = bgGhost.parseAsNumber(0) / 100;
+			if (bgGhostAlpha > 0 && background.yalReady) context.drawWithGCOp(Behind, () -> {
+				context.globalAlpha = bgGhostAlpha;
+				drawBackground(context);
+			});
+			context.globalAlpha = prevAlpha;
 		}
 		//
 		if (!Panner.updateIfNecessary()) Panner.updateBounds();

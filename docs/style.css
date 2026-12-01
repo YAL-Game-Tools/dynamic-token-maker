@@ -50,6 +50,12 @@ main h1 {
 			width: 0;
 		}
 	}
+	fieldset legend {
+		cursor: default;
+		&:hover {
+			text-decoration: underline;
+		}
+	}
 	fieldset legend > input {
 		font-size: 75%;
 		vertical-align: baseline;
@@ -63,17 +69,30 @@ main h1 {
 		}
 	}
 	fieldset.compact {
-		label {
-			display: flex;
-			gap: 0.3em;
-			align-items: center;
-			white-space: nowrap;
-			*:not(input[type="checkbox"]) {
-				flex-grow: 1;
-			}
-		}
-		label + *, .duo + * {
+		> label + *, .duo + *, .hor + * {
 			margin-top: 0.15em;
+		}
+	}
+	fieldset.compact > label, .hor {
+		display: flex;
+		gap: 0.3em;
+		align-items: center;
+		white-space: nowrap;
+		*:not(input[type="checkbox"]):not(label) {
+			flex-grow: 1;
+			width: 0;
+		}
+	}
+	.vert {
+		display: flex;
+		flex-direction: column;
+		/*align-items: center;*/
+		/*justify-content: center;*/
+	}
+	#corners {
+		padding: 0;
+		legend {
+			margin: 0 auto;
 		}
 	}
 }
@@ -92,8 +111,11 @@ main h1 {
 #canvas {
 	transform-origin: top left;
 }
-#canvas-bounds {
+#canvas-bounds, #brush-preview {
 	outline: 1px solid white;
 	box-shadow: 0 0 0 2px black;
 	position: absolute;
+}
+#brush-preview {
+	border-radius: 50%;
 }

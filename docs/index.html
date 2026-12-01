@@ -15,7 +15,7 @@
 					<legend>Manipulate</legend>
 					<label><input type="radio" name="mode" value="move-fg" checked> <u>F</u>oreground</label>
 					<label><input type="radio" name="mode" value="move-bg"> <u>B</u>ackground</label>
-					<label><input type="radio" name="mode" value="paint-mask"> M<u>a</u>sk</label>
+					<label><input type="radio" name="mode" value="paint-mask"> Paint M<u>a</u>sk</label>
 					<label><input type="radio" name="mode" value="pan"> Pan (Space)</label>
 				</fieldset>
 				<fieldset id="pan" class="compact">
@@ -27,17 +27,19 @@
 						<input type="button" value="Clear" id="clear-fg" />
 						<input type="button" value="Reset" id="pan-reset" />
 					</div>
-					<label>
-						X
+					<div class="hor">
+						<label for="pan-x">X</label>
 						<input type="number" value="234" id="pan-x" />
-					</label>
-					<label>
-						Y
+						<label for="pan-y">Y</label>
 						<input type="number" value="166" id="pan-y" />
-					</label>
+					</div>
 					<label>
 						Size
 						<input type="number" value="310" id="pan-size" />
+					</label>
+					<label>
+						Ghost%
+						<input type="range" min="0" max="100" value="35" id="pan-ghost-opacity">
 					</label>
 					<label>
 						<input type="checkbox" id="pan-over" />
@@ -51,26 +53,42 @@
 						<input type="button" value="Clear" id="clear-bg" />
 						<input type="button" value="Reset" id="bg-reset" />
 					</div>
-					<label>
-						dX
+					<div class="hor">
+						<label for="bg-dx">dX</label>
 						<input type="number" value="0" id="bg-dx" />
-					</label>
-					<label>
-						dY
+						<label for="bg-dy">dY</label>
 						<input type="number" value="0" id="bg-dy" />
-					</label>
+					</div>
 					<label>
 						Scale
 						<input type="number" value="1" id="bg-scale" step="0.05"/>
 					</label>
+					<label>
+						Ghost%
+						<input type="range" min="0" max="100" value="35" id="bg-ghost-opacity">
+					</label>
 				</fieldset>
-				<fieldset id="corners">
-					<legend>Fill Corners</legend>
-					<div style="text-align: center;">
-						<input type="checkbox" id="fill-corner-0" checked/>
-						<input type="checkbox" id="fill-corner-1" checked/><br>
-						<input type="checkbox" id="fill-corner-2"/>
-						<input type="checkbox" id="fill-corner-3"/>
+				<fieldset id="mask" class="compact">
+					<legend>Mask</legend>
+					<label>
+						<input type="checkbox" id="mask-erase"/>
+						Erase
+						<input type="range" min="0" max="100" value="20" id="mask-brush-size-slider"  itle="Brush size">
+					</label>
+					<div class="duo">
+						<fieldset id="corners">
+							<legend>Corners</legend>
+							<div style="text-align: center;">
+								<input type="checkbox" id="fill-corner-0" checked/>
+								<input type="checkbox" id="fill-corner-1" checked/><br>
+								<input type="checkbox" id="fill-corner-2"/>
+								<input type="checkbox" id="fill-corner-3"/>
+							</div>
+						</fieldset>
+						<div class="vert">
+							Size (px)
+							<input type="number" min="0" value="20" id="mask-brush-size"/>
+						</div>
 					</div>
 				</fieldset>
 				<fieldset class="compact">
@@ -107,6 +125,7 @@
 			<section id="result" class="panner" tabindex="-1">
 				<canvas id="canvas"></canvas>
 				<div id="canvas-bounds"></div>
+				<div id="brush-preview"></div>
 			</section>
 		</section>
 	</main>

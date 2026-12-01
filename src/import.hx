@@ -4,6 +4,7 @@ import js.Browser.document;
 import js.Browser.window;
 import js.html.Console;
 import DynTokenMaker in App;
+import tools.GlobalCompositeOperation in GCO;
 using tools.HtmlTools;
 using tools.CanvasTools;
 #end

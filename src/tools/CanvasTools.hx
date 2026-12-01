@@ -26,4 +26,10 @@ class CanvasTools {
 		ctx.closePath();
 		ctx.fill();
 	}
+	public static inline function drawWithGCOp(ctx:CanvasRenderingContext2D, op:GlobalCompositeOperation, fn:Void->Void) {
+		var prevGCOp = ctx.globalCompositeOperation;
+		ctx.globalCompositeOperation = op;
+		fn();
+		ctx.globalCompositeOperation = prevGCOp;
+	}
 }

@@ -26,7 +26,12 @@ class DynTokenMaker {
 		var input:T = document.querySelectorAuto(selector);
 		if (!input.classList.contains("update-on-change")) {
 			input.classList.add("update-on-change");
-			input.addEventListener("change", _ -> {
+			var eventType = "change";
+			if (input.tagName == "INPUT" && (cast input:InputElement).type == "range") {
+				// range inputs can't have errors so we can update them on `input`
+				eventType = "input";
+			}
+			input.addEventListener(eventType, _ -> {
 				draw();
 			});
 		}
@@ -250,8 +255,8 @@ class DynTokenMaker {
 		}
 		foreground = createTokenImage("fg");
 		background = createTokenImage("bg");
-		foreground.load("fg.png");
-		background.load("bg.jpg");
+		foreground.load("20180917-Tristian.webp");
+		background.load("20180917-Tristian.jpg");
 		//
 		document.getElementById("pan-reset").addEventListener("click", e -> {
 			if (foreground == null) return;

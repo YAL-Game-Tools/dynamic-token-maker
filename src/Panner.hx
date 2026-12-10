@@ -75,5 +75,14 @@ class Panner {
 				window.addEventListener("keyup", swapBack);
 			}
 		});
+		document.getElementById("pan-reset").addEventListener("click", (e) -> {
+			scale = 1;
+			for (_ in 0 ... 8) {
+				if (canvas.height > panner.offsetHeight || canvas.width > panner.offsetWidth) {
+					scale /= Math.sqrt(2);
+				} else break;
+			}
+			ready();
+		});
 	}
 }

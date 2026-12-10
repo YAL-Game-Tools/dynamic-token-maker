@@ -28,8 +28,9 @@ class EditorPan extends EditorMode {
 		if (update) Panner.updateSoon();
 	}
 	override function handleZoom(e:EditorMouseEvent) {
-		var delta = -0.2 * e.wheelDelta;
-		Panner.scale += delta;
+		var next = Panner.scale * Math.pow(2, -e.wheelDelta / 2);
+		var delta = next - Panner.scale;
+		Panner.scale = next;
 		Panner.x -= e.x * delta;
 		Panner.y -= e.y * delta;
 		Panner.updateSoon();

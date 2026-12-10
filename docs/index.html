@@ -16,7 +16,9 @@
 					<label><input type="radio" name="mode" value="move-fg" checked> <u>F</u>oreground</label>
 					<label><input type="radio" name="mode" value="move-bg"> <u>B</u>ackground</label>
 					<label><input type="radio" name="mode" value="paint-mask"> Paint M<u>a</u>sk</label>
-					<label><input type="radio" name="mode" value="pan"> Pan (Space)</label>
+					<label for="pan"><input type="radio" name="mode" value="pan"> Pan (Space)
+						<input type="button" value="Reset" class="inline" id="pan-reset">
+					</label>
 				</fieldset>
 				<fieldset id="pan" class="compact">
 					<legend>
@@ -25,7 +27,7 @@
 					<div class="duo">
 						<input type="button" value="Open" id="pick-fg" />
 						<input type="button" value="Clear" id="clear-fg" />
-						<input type="button" value="Reset" id="pan-reset" />
+						<input type="button" value="Reset" id="fg-reset" />
 					</div>
 					<div class="hor">
 						<label for="pan-x">X</label>
@@ -88,6 +90,7 @@
 						<div class="vert">
 							Size (px)
 							<input type="number" min="0" value="20" id="mask-brush-size"/>
+							<input type="button" id="mask-clear" value="Erase All" style="margin-top: 0.1em"/>
 						</div>
 					</div>
 				</fieldset>

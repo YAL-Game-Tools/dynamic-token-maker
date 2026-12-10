@@ -258,7 +258,7 @@ class DynTokenMaker {
 		foreground.load("20180917-Tristian.webp");
 		background.load("20180917-Tristian.jpg");
 		//
-		document.getElementById("pan-reset").addEventListener("click", e -> {
+		document.getElementById("fg-reset").addEventListener("click", e -> {
 			if (foreground == null) return;
 			var size = Math.round(Math.min(foreground.width, foreground.height) / 2);
 			panSize.valueAsNumber = size;

@@ -30,6 +30,12 @@ class EditorPaintMask extends EditorMode {
 				syncBrushSize();
 			});
 			syncBrushSize();
+			//
+			document.getElementById("mask-clear").addEventListener("click", e -> {
+				var canvas = App.addMaskCanvas;
+				canvas.getContext2d().clearRect(-1, -1, canvas.width + 2, canvas.height + 2);
+				App.drawSoon();
+			});
 		}
 	}
 	static function syncBrushSize() {

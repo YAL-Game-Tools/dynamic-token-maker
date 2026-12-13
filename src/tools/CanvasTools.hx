@@ -15,7 +15,20 @@ class CanvasTools {
 		canvas.height = target.height;
 		return canvas.getContext2d();
 	}
+	//
 	public static function fillCircle(ctx:CanvasRenderingContext2D, x:Float, y:Float, size:Float) {
+		ctx.beginPath();
+		ctx.arc(x, y, size, 0, Math.PI * 2, false);
+		ctx.closePath();
+		ctx.fill();
+	}
+	public static function strokeCircle(ctx:CanvasRenderingContext2D, x:Float, y:Float, size:Float) {
+		ctx.beginPath();
+		ctx.arc(x, y, size, 0, Math.PI * 2, false);
+		ctx.closePath();
+		ctx.stroke();
+	}
+	public static function fillCircleTL(ctx:CanvasRenderingContext2D, x:Float, y:Float, size:Float) {
 		ctx.beginPath();
 		ctx.arc(
 			x + size / 2,
@@ -31,5 +44,14 @@ class CanvasTools {
 		ctx.globalCompositeOperation = op;
 		fn();
 		ctx.globalCompositeOperation = prevGCOp;
+	}
+	//
+	public static function createLinearGradientOverCircle(ctx:CanvasRenderingContext2D, x:Float, y:Float, r:Float, dir:Float) {
+		return ctx.createLinearGradient(
+			x - Math.cos(dir) * r,
+			y - Math.sin(dir) * r,
+			x + Math.cos(dir) * r,
+			y + Math.sin(dir) * r,
+		);
 	}
 }

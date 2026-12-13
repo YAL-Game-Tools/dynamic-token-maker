@@ -16,7 +16,7 @@
 					<label><input type="radio" name="mode" value="move-fg" checked> <u>F</u>oreground</label>
 					<label><input type="radio" name="mode" value="move-bg"> <u>B</u>ackground</label>
 					<label><input type="radio" name="mode" value="paint-mask"> Paint M<u>a</u>sk</label>
-					<label for="pan"><input type="radio" name="mode" value="pan"> Pan (Space)
+					<label for="pan-radio"><input type="radio" name="mode" value="pan" id="pan-radio"> Pan (Space)
 						<input type="button" value="Reset" class="inline" id="pan-reset">
 					</label>
 				</fieldset>
@@ -99,8 +99,9 @@
 					<label>
 						Size
 						<select id="ratio">
-							<option value="3/2" selected>3/2 (default)</option>
-							<option value="6/2">6/2 (2x)</option>
+							<option value="1/1" selected>Compact</option>
+							<option value="3/2" selected>3/2 (subject 1x)</option>
+							<option value="6/2">6/2 (subject 2x)</option>
 						</select>
 					</label>
 					<label for="out-format">
@@ -119,10 +120,49 @@
 						Name
 						<input type="text" id="out-name" placeholder="Token"/>
 					</label>
-					<div class="duo">
-						<input type="button" value="Copy" id="copy" />
-						<input type="button" value="Save" id="save" />
-					</div>
+					<fieldset class="compact" id="token-texture">
+						<legend>Token Texture</legend>
+						<label>
+							Suffix
+							<input id="out-suffix-token" placeholder="-token"/>
+						</label>
+						<label for="out-token-ring-type">
+							Ring
+							<select id="out-token-ring-type">
+								<option value="none">None</option>
+								<option value="fl-bronze" selected>Bronze</option>
+							</select>
+						</label>
+						<label for="out-token-ring-size">
+							Size
+							<select id="out-token-ring-size">
+								<option value="0">Tiny</option>
+								<option value="1" selected>Medium</option>
+								<option value="2">Large</option>
+								<option value="3">Huge</option>
+								<option value="4">Gargantuan</option>
+							</select>
+						</label>
+						<label for="out-token-ring-gallery-colors" title="Better matches colors for Paizo Character Gallery previews">
+							<input id="out-token-ring-gallery-colors" type="checkbox" />
+							Gallery Colors
+						</label>
+						<div class="duo">
+							<input type="button" value="Copy" id="copy-token" />
+							<input type="button" value="Save" id="save-token" />
+						</div>
+					</fieldset>
+					<fieldset class="compact">
+						<legend>Subject Texture</legend>
+						<label>
+							Suffix
+							<input id="out-suffix-subject" placeholder="-subject"/>
+						</label>
+						<div class="duo">
+							<input type="button" value="Copy" id="copy-subject" />
+							<input type="button" value="Save" id="save-subject" />
+						</div>
+					</fieldset>
 				</fieldset>
 			</section>
 			<section id="result" class="panner" tabindex="-1">

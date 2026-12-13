@@ -22,7 +22,7 @@ class DynTokenMaker {
 	public static var foreground:TokenImage;
 	public static var background:TokenImage;
 	//
-	static function findInput<T:Element>(selector:String, ?c:Class<T>):T {
+	public static function findInput<T:Element>(selector:String, ?c:Class<T>):T {
 		var input:T = document.querySelectorAuto(selector);
 		if (!input.classList.contains("update-on-change")) {
 			input.classList.add("update-on-change");
@@ -70,20 +70,27 @@ class DynTokenMaker {
 		w ??= getCanvasSize(r);
 		return (w - r) >> 1;
 	}
-	public static function draw(forExport = false) {
+	public static function draw(mode:TokenDrawMode = Preview) {
+		var forExport = mode != Preview;
 		var canvas = forExport ? exportCanvas : previewCanvas;
 		var context = canvas.getContext2d();
 		var x = panX.parseAsRounded();
 		var y = panY.parseAsRounded();
 		var r = panSize.parseAsRounded();
 		var ratios = getRatios();
+		//
 		var canvasSize = getCanvasSize(r, ratios);
+		var p = getPadding(r, canvasSize);
+		if (sizeRatio.value == "1/1") {
+			p = Math.ceil(RingDrawer.current.getWidth(r / 2, r * 1.5));
+			canvasSize = r + p * 2;
+		}
 		canvas.width = canvasSize;
 		canvas.height = canvasSize;
+		//
 		var h = canvas.width / 2;
 		var hf = Math.floor(h);
 		var hr = r / 2;
-		var p = getPadding(r, canvasSize);
 		var dx = foreDX = -(x - p);
 		var dy = foreDY = -(y - p);
 		//
@@ -93,7 +100,7 @@ class DynTokenMaker {
 		bleedGrad.addColorStop(0, "#00000000");
 		bleedGrad.addColorStop(1, "#000000FF");
 		bleedCtx.fillStyle = bleedGrad;
-		bleedCtx.fillCircle(p, p, r);
+		bleedCtx.fillCircleTL(p, p, r);
 		bleedCtx.globalCompositeOperation = "source-in";
 		bleedCtx.drawImage(foreground, dx, dy);
 		#end
@@ -110,7 +117,7 @@ class DynTokenMaker {
 			var innerCtx = inner.mirrorContext2d(canvas);
 			#if 1 // mask with circle!
 			innerCtx.fillStyle = "blue";
-			innerCtx.fillCircle(p, p, r);
+			innerCtx.fillCircleTL(p, p, r);
 			innerCtx.globalCompositeOperation = "source-in";
 			#end
 			drawBackground(innerCtx);
@@ -144,7 +151,7 @@ class DynTokenMaker {
 			}
 			if (!background.yalReady || !panBelow.checked) {
 				// if we don't have a background, we DO want to draw in the circle too!
-				outerCtx.fillCircle(p, p, r);
+				outerCtx.fillCircleTL(p, p, r);
 			}
 			/*if (ghostAlpha > 0) {
 				hasOuterGhost = true;
@@ -163,18 +170,18 @@ class DynTokenMaker {
 			});
 		}
 		//
-		/*if (hasOuterGhost) {
-			var prevAlpha = context.globalAlpha;
-			context.globalAlpha = ghostAlpha;
-			context.drawImage(outerGhost, 0, 0);
-			context.globalAlpha = prevAlpha;
-		}*/
 		for (step in -1 ... 2) {
 			if (step == 0) {
 				if (background.yalReady) context.drawImage(inner, 0, 0);
 			} else if (panBelow.checked == (step < 0)) {
 				if (foreground.yalReady) context.drawImage(outer, 0, 0);
 			}
+		}
+		// draw ring:
+		if (mode != Subject) {
+			context.drawWithGCOp(Behind, () -> {
+				RingDrawer.draw(context, p + r / 2, p + r / 2, r / 2, r * 1.5);
+			});
 		}
 		// draw ghosts behind:
 		if (!forExport) {
@@ -281,6 +288,7 @@ class DynTokenMaker {
 			});
 		}
 		//
+		RingDrawer.init();
 		EditorHelper.init();
 		ImageSaver.init();
 		Panner.init();
@@ -292,4 +300,9 @@ extern class TokenImage extends Image {
 		this.yalReady = false;
 		this.src = src;
 	}
+}
+enum TokenDrawMode {
+	Preview;
+	Subject;
+	Token;
 }

@@ -14,8 +14,8 @@ class ImageSaver {
 	static var outQuality:InputElement = document.querySelectorAuto("#out-quality");
 	public static var outName:InputElement = document.querySelectorAuto("#out-name");
 	static var downloader:AnchorElement = document.querySelectorAuto("#downloader");
-	static function render(then:(blob:Blob, ext:String, mime:String)->Void, forcePNG = false) {
-		var canvas = App.draw(true);
+	static function render(mode:TokenDrawMode, then:(blob:Blob, ext:String, mime:String)->Void, forcePNG = false) {
+		var canvas = App.draw(mode);
 		function handle(mime:String, ext:String, ?quality:Float) {
 			var fn = blob -> then(blob, ext, mime);
 			if (quality != null) {
@@ -39,14 +39,15 @@ class ImageSaver {
 			button.value = prevText;
 		}, 700);
 	}
-	public static function init() {
+	static function initCopySave(mode:TokenDrawMode, modeString:String) {
+		var suffix:InputElement = document.querySelectorAuto('#out-suffix-$modeString');
 		//
 		var copyText:String = null;
-		var copyButton:InputElement = document.querySelectorAuto("#copy");
+		var copyButton:InputElement = document.querySelectorAuto('#copy-$modeString');
 		copyButton.addEventListener("click", _ -> {
 			copyText ??= copyButton.value;
 			copyButton.value = "Copying...";
-			render((blob, ext, mime) -> {
+			render(mode, (blob, ext, mime) -> {
 				var data = new DynamicAccess();
 				data[mime] = blob;
 				var items = [new ClipboardItem(data)];
@@ -60,20 +61,23 @@ class ImageSaver {
 		});
 		//
 		var saveText:String = null;
-		var saveButton:InputElement = document.querySelectorAuto("#save");
+		var saveButton:InputElement = document.querySelectorAuto('#save-$modeString');
 		saveButton.addEventListener("click", _ -> {
-			render((blob, ext, mime) -> {
+			render(mode, (blob, ext, mime) -> {
 				static var url:String = null;
 				if (url != null) URL.revokeObjectURL(url);
 				url = URL.createObjectURL(blob);
 				downloader.href = url;
-				var name = StringTools.trim(outName.value);
+				var name = StringTools.trim(outName.value) + suffix.value;
 				if (name == "") name = "Token";
 				downloader.download = name + "." + ext;
 				downloader.click();
 			});
 		});
-		//
+	}
+	public static function init() {
+		initCopySave(Subject, "subject");
+		initCopySave(Token, "token");
 	}
 }
 @:native("ClipboardItem")

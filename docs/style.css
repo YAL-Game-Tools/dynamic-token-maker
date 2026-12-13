@@ -99,6 +99,19 @@ main h1 {
 			margin: 0 auto;
 		}
 	}
+	#token-texture {
+		&:not([data-ring-type="fl-bronze"]) {
+			label[for="out-token-ring-size"],
+			label[for="out-token-ring-gallery-colors"] {
+				display: none;
+			}
+		}
+	}
+	label[title] {
+		cursor: help;
+		text-decoration: 1px underline dashed;
+		text-underline-offset: 2px; 
+	}
 }
 #result {
 	position: relative;

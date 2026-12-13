@@ -2,3 +2,5 @@
 --class-path src
 --main DynTokenMaker
 --define js-es=6
+--macro tools.UpdatePHP.run()
+--dce full

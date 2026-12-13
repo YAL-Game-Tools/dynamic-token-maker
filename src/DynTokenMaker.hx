@@ -200,6 +200,7 @@ class DynTokenMaker {
 		}
 		//
 		if (!Panner.updateIfNecessary()) Panner.updateBounds();
+		EditorHelper.mode.afterDraw();
 		return canvas;
 	}
 	public static function drawSoon() {

@@ -23,4 +23,10 @@ class EditorMode {
 	public function handleZoom(e:EditorMouseEvent) {
 		//
 	}
+	public function afterDraw() {
+		//
+	}
+	public function afterPanUpdate() {
+		//
+	}
 }

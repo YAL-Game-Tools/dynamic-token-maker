@@ -24,6 +24,7 @@ class Panner {
 		bounds.style.left = x + "px";
 		bounds.style.top = y + "px";
 		updateBounds();
+		EditorHelper.mode.afterPanUpdate();
 	}
 	public static function updateBounds() {
 		var w = canvas.width * scale;

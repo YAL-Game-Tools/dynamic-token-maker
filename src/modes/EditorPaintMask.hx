@@ -39,8 +39,12 @@ class EditorPaintMask extends EditorMode {
 		}
 	}
 	static function syncBrushSize() {
+		static var currentSize = 0.0;
 		var size = brushSize.valueAsNumber;
 		if (!Math.isFinite(size)) return;
+		size *= Panner.scale;
+		if (size == currentSize) return;
+		currentSize = size;
 		var sizeStr = (cast size).toFixed(2);
 		var halfStr = (cast (size / 2)).toFixed(2);
 		var s = brushPreview.style;
@@ -48,6 +52,7 @@ class EditorPaintMask extends EditorMode {
 		s.width = s.height = '${sizeStr}px';
 	}
 	static function onMouseMove(e:MouseEvent) {
+		//brushPreview.style.display = "";
 		brushPreview.style.left = e.offsetX + "px";
 		brushPreview.style.top = e.offsetY + "px";
 	}
@@ -55,6 +60,7 @@ class EditorPaintMask extends EditorMode {
 		App.drawSoon();
 		brushPreview.style.display = "";
 		Panner.panner.addEventListener("mousemove", onMouseMove);
+		syncBrushSize();
 	}
 	override function disable() {
 		App.drawSoon();
@@ -102,7 +108,7 @@ class EditorPaintMask extends EditorMode {
 			isDrawing = true;
 			isErasing = e.event.button == 2;
 			if (wantErase.checked) isErasing = !isErasing;
-		} else {
+		} else if (points.length > 0) {
 			//
 			var last = points[points.length - 1];
 			if (x != last.x || y != last.y) {
@@ -140,6 +146,9 @@ class EditorPaintMask extends EditorMode {
 	override function handleZoom(e:EditorMouseEvent) {
 		var n = brushSize.parseAsNumber(0) - e.wheelDelta * 5;
 		brushSize.valueAsNumber = n;
+		syncBrushSize();
+	}
+	override function afterPanUpdate() {
 		syncBrushSize();
 	}
 }

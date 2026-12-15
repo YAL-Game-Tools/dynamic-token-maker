@@ -16,7 +16,6 @@ class DynTokenMaker {
 	static var bleed = document.createCanvasElement();
 	static var inner = document.createCanvasElement();
 	static var outer = document.createCanvasElement();
-	static var outerGhost = document.createCanvasElement();
 	static var mask = document.createCanvasElement();
 	//
 	public static var foreground:TokenImage;
@@ -212,6 +211,7 @@ class DynTokenMaker {
 			draw();
 		});
 	}
+	static var autoOutName = "";
 	public static function main() {
 		outFormat.addEventListener("change", e -> {
 			outQuality.disabled = outFormat.value != "webp";
@@ -247,8 +247,11 @@ class DynTokenMaker {
 			picker.addEventListener("change", e -> {
 				var file = picker.files[0];
 				if (file == null) return;
-				if (ImageSaver.outName.value == "") {
-					ImageSaver.outName.value = haxe.io.Path.withoutExtension(file.name);
+				var currOutName = ImageSaver.outName.value;
+				if (currOutName == "" || currOutName == autoOutName) {
+					var newOutName = haxe.io.Path.withoutExtension(file.name);
+					autoOutName = newOutName;
+					ImageSaver.outName.value = newOutName;
 				}
 				//
 				var last = objects[id];

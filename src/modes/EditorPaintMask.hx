@@ -32,7 +32,7 @@ class EditorPaintMask extends EditorMode {
 			syncBrushSize();
 			//
 			document.getElementById("mask-clear").addEventListener("click", e -> {
-				var canvas = App.addMaskCanvas;
+				var canvas = App.addedMask;
 				canvas.getContext2d().clearRect(-1, -1, canvas.width + 2, canvas.height + 2);
 				App.drawSoon();
 			});
@@ -118,14 +118,14 @@ class EditorPaintMask extends EditorMode {
 			if (e.kind == Up) {
 				isDrawing = false;
 				//
-				var canvas = App.addMaskCanvas;
+				var canvas = App.addedMask;
 				if (canvas.width < App.foreground.width || canvas.height < App.foreground.height) {
 					var bigger = document.createCanvasElement();
 					bigger.width = App.foreground.width;
 					bigger.height = App.foreground.height;
 					var biggerCtx = bigger.getContext2d();
 					biggerCtx.drawImage(canvas, 0, 0);
-					App.addMaskCanvas = canvas = bigger;
+					App.addedMask = canvas = bigger;
 				}
 				//
 				if (isErasing) {

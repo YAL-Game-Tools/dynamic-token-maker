@@ -19,6 +19,9 @@ class Panner {
 	//
 	public static function update() {
 		var tfs = 'translate(${x}px, ${y}px) scale($scale)';
+		if (scale > 1) {
+			App.previewCanvas.classList.add("zoomed-in");
+		} else App.previewCanvas.classList.remove("zoomed-in");
 		//Console.log(tfs);
 		canvas.style.transform = tfs;
 		bounds.style.left = x + "px";

@@ -5,18 +5,33 @@ import js.html.InputElement;
 import js.html.Image;
 import js.html.Element;
 import js.html.SelectElement;
-import js.html.CanvasElement;
 import modes.*;
 
 @:expose("App")
 class DynTokenMaker {
-	public static var previewCanvas:CanvasElement = document.querySelectorAuto("#canvas");
-	public static var addMaskCanvas:CanvasElement = document.createCanvasElement();
+	/** what you see in the editor **/
+	public static var previewCanvas = document.querySelectorAuto("#canvas");
+	
+	/** what gets saved/copied **/
 	static var exportCanvas = document.createCanvasElement();
-	static var bleed = document.createCanvasElement();
+	
+	/** painted bits that show outside the circle**/
+	public static var addedMask = document.createCanvasElement();
+	
+	/** addedMask +- the current mask brush stroke **/
+	static var currentAddedMask = document.createCanvasElement();
+	
+	/** what's in the ring **/
 	static var inner = document.createCanvasElement();
+	
+	/** what's outside the ring **/
 	static var outer = document.createCanvasElement();
-	static var mask = document.createCanvasElement();
+	
+	/** shows what you've added to the mask **/
+	static var maskOutline = document.createCanvasElement();
+	static var maskOutlineOuter = document.createCanvasElement();
+	
+	//static var bleed = document.createCanvasElement();
 	//
 	public static var foreground:TokenImage;
 	public static var background:TokenImage;
@@ -122,10 +137,26 @@ class DynTokenMaker {
 			drawBackground(innerCtx);
 		}
 		//
-		var maskCtx = mask.mirrorContext2d(canvas);
-		//
 		var isPaintMask = (EditorHelper.mode is EditorPaintMask) && !forExport;
-		var hasOuterGhost = false;
+		if (isPaintMask) {
+			var pmCtx = currentAddedMask.mirrorContext2d(canvas);
+			pmCtx.drawImage(addedMask, dx, dy);
+			if (EditorPaintMask.isDrawing) {
+				if (EditorPaintMask.isErasing) {
+					pmCtx.drawWithGCOp(Subtract, () -> {
+						EditorPaintMask.drawTo(pmCtx, dx, dy);
+					});
+				} else EditorPaintMask.drawTo(pmCtx, dx, dy);
+			}
+		}
+		inline function drawPaintMask(ctx:CanvasRenderingContext2D, qx:Float = 0, qy:Float = 0) {
+			if (isPaintMask) {
+				ctx.drawImage(currentAddedMask, qx, qy);
+			} else {
+				ctx.drawImage(addedMask, dx + qx, dy + qy);
+			}
+		}
+		//
 		if (foreground.yalReady) {
 			var outerCtx = outer.mirrorContext2d(canvas);
 			outerCtx.globalCompositeOperation = "source-over";
@@ -140,30 +171,11 @@ class DynTokenMaker {
 					outerCtx.fillRect(x1, y1, x2 - x1, y2 - y1);
 				}
 			}
-			outerCtx.drawImage(addMaskCanvas, dx, dy);
-			if (isPaintMask && EditorPaintMask.isDrawing) {
-				if (EditorPaintMask.isErasing) {
-					outerCtx.drawWithGCOp(Subtract, () -> {
-						EditorPaintMask.drawTo(outerCtx, dx, dy);
-					});
-				} else EditorPaintMask.drawTo(outerCtx, dx, dy);
-			}
+			drawPaintMask(outerCtx);
 			if (!background.yalReady || !panBelow.checked) {
 				// if we don't have a background, we DO want to draw in the circle too!
 				outerCtx.fillCircleTL(p, p, r);
 			}
-			/*if (ghostAlpha > 0) {
-				hasOuterGhost = true;
-				var outerGhostCtx = outerGhost.mirrorContext2d(outer);
-				outerGhostCtx.fillStyle = "white";
-				outerGhostCtx.fillRect(0, 0, canvasSize, canvasSize);
-				outerGhostCtx.drawWithGCOp(Subtract, () -> {
-					outerGhostCtx.drawImage(outer, 0, 0);
-				});
-				outerGhostCtx.drawWithGCOp(Overlap, () -> {
-					outerGhostCtx.drawImage(foreground, dx, dy);
-				});
-			}*/
 			outerCtx.drawWithGCOp(Overlap, () -> {
 				outerCtx.drawImage(foreground, dx, dy);
 			});
@@ -181,6 +193,46 @@ class DynTokenMaker {
 			context.drawWithGCOp(Behind, () -> {
 				RingDrawer.draw(context, p + r / 2, p + r / 2, r / 2, r * 1.5);
 			});
+		}
+		// draw mask outline:
+		if (isPaintMask) {
+			var outlineCtx = maskOutline.mirrorContext2d(canvas);
+			var outlineCtxOuter = maskOutlineOuter.mirrorContext2d(canvas);
+			//
+			static var dirs;
+			dirs ??= [
+				{ x: 1, y: 0 },
+				{ x: 0, y: -1 },
+				{ x: -1, y: 0 },
+				{ x: 0, y: 1 },
+			];
+			// +-1px sans the cutout:
+			for (dir in dirs) {
+				drawPaintMask(outlineCtx, dir.x, dir.y);
+			}
+			/*outlineCtx.drawWithGCOp(Subtract, () -> {
+				drawPaintMask(outlineCtx);
+			});*/
+			// black outer edge (+-1px):
+			outlineCtx.drawWithGCOp(Overlap, () -> {
+				outlineCtx.fillStyle = "black";
+				outlineCtx.fillRect(0, 0, outlineCtx.canvas.width, outlineCtx.canvas.height);
+			});
+			for (dir in dirs) {
+				outlineCtxOuter.drawImage(maskOutline, dir.x, dir.y);
+			}
+			// white inner edge:
+			outlineCtx.drawWithGCOp(Overlap, () -> {
+				outlineCtx.fillStyle = "white";
+				outlineCtx.fillRect(0, 0, outlineCtx.canvas.width, outlineCtx.canvas.height);
+			});
+			outlineCtxOuter.drawImage(maskOutline, 0, 0);
+			//
+			outlineCtxOuter.drawWithGCOp(Subtract, () -> {
+				drawPaintMask(outlineCtxOuter);
+			});
+			//
+			for (step in 0 ... 2) context.drawImage(maskOutlineOuter, 0, 0);
 		}
 		// draw ghosts behind:
 		if (!forExport) {

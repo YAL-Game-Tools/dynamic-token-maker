@@ -127,6 +127,10 @@ main h1 {
 }
 #canvas {
 	transform-origin: top left;
+	&.zoomed-in {
+		image-rendering: crisp-edges;
+		image-rendering: pixelated;
+	}
 }
 #canvas-bounds, #brush-preview {
 	outline: 1px solid white;
